@@ -1,0 +1,44 @@
+export const zhCNMessages = {
+  workflow: {
+    nodes: {
+      ifElse: {
+        title: '条件判断',
+        description: '根据条件分支执行不同的流程',
+        conditionNotSetup: '条件未设置',
+        addCondition: '添加条件',
+        addSubVariable: '添加子变量',
+        selectVariable: '选择变量',
+        enterValue: '输入值',
+        constant: '常量',
+        variable: '变量',
+        comparisonOperator: {
+          contains: '包含',
+          'not contains': '不包含',
+          'start with': '开头是',
+          'end with': '结尾是',
+          is: '是',
+          'is not': '不是',
+          empty: '为空',
+          'not empty': '不为空',
+          'is null': '为 null',
+          'is not null': '不为 null',
+          in: '在列表中',
+          'not in': '不在列表中',
+          'all of': '包含所有',
+          exists: '存在',
+          'not exists': '不存在',
+        },
+        // ... 更多翻译
+      },
+    },
+    validation: {
+      noStartNode: '工作流必须包含一个开始节点',
+      ifElseNoBranch: 'If-Else 节点至少需要一个条件分支',
+      ifElseNoCondition: '分支需要至少一个条件',
+      conditionNoVariable: '条件未选择变量',
+      conditionNoOperator: '条件未选择操作符',
+      conditionNoValue: '条件未设置值',
+      ifElseNotConnected: 'If-Else 节点需要连接所有分支',
+    },
+  },
+}

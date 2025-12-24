@@ -1,0 +1,1 @@
+export { default as Variable02 } from './Variable02'
