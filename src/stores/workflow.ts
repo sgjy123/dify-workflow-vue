@@ -132,6 +132,10 @@ export const useWorkflowStore = defineStore('workflow', () => {
     console.log('✅ 已复制到剪贴板:', clipboardElements.value)
   }
 
+  const setControlMode = (mode: ControlMode) => {
+    ControlMode.value = mode
+  }
+
   return {
     nodes,
     edges,
@@ -153,5 +157,6 @@ export const useWorkflowStore = defineStore('workflow', () => {
     setSelectedNode,
     deleteNode,
     copyNodesToClipboard,
+    setControlMode
   }
 })

@@ -1,9 +1,19 @@
 <template>
-  <div class="if-else-node" :class="{ 'selected': selected }">
+  <div class="if-else-node " :class="{ 'selected': selected }" @mouseenter="isHovered = true"
+    @mouseleave="isHovered = false">
     <NodeTargetHandle
       :id="id"
       :data="data"
+      :handle-id="id"
+      handle-class-name="!top-4 !-left-[9px] !translate-y-0"
+      :is-parent-hovered="isHovered"
+      :is-selected="selected"
     />
+    <!-- 节点内容 -->
+    <div class="node-header">
+      <BlockIcon :type="data.type" />
+      <div class="node-title">{{ data.title }}</div>
+    </div>
     <div class="px-3">
       <!-- IF/ELIF Cases -->
       <div v-for="(caseItem, index) in cases" :key="caseItem.case_id">
@@ -19,13 +29,15 @@
             :data="data"
             :handle-id="caseItem.case_id"
             handle-class-name="!top-1/2 !-right-[21px] !-translate-y-1/2"
+            :is-parent-hovered="isHovered"
+            :is-selected="selected"
           />
         </div>
         <div class="conditions-list">
           <div
             v-for="(condition, i) in caseItem.conditions"
             :key="condition.id"
-            class="relative"
+            class="relative flex h-6 items-center px-1"
           >
             <div
               v-if="checkIsConditionSet(condition)"
@@ -59,6 +71,8 @@
           :data="data"
           handle-id="false"
           handle-class-name="!top-1/2 !-right-[21px] !-translate-y-1/2"
+          :is-parent-hovered="isHovered"
+          :is-selected="selected"
         />
       </div>
     </div>
@@ -66,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { NodeProps } from '@vue-flow/core'
 import NodeSourceHandle from '../_base/components/node-handle/NodeSourceHandle.vue'
@@ -74,6 +88,7 @@ import NodeTargetHandle from '../_base/components/node-handle/NodeTargetHandle.v
 import { isEmptyRelatedOperator } from './utils'
 import type { Condition, IfElseNodeType } from './types'
 import { VarType } from '../../types'
+import BlockIcon from '@/components/common/BlockIcon/BlockIcon.vue'
 
 const i18nPrefix = 'workflow.nodes.ifElse'
 
@@ -97,6 +112,8 @@ cases.value.forEach((caseItem, index) => {
   console.log(`Case ${index} - case_id:`, caseItem.case_id)
 })
 console.log('ELSE handle-id: false')
+// 跟踪父元素是否悬停
+const isHovered = ref(false)
 
 const checkIsConditionSet = (condition: Condition): boolean => {
   if (!condition.variable_selector || condition.variable_selector.length === 0)
@@ -123,7 +140,6 @@ const checkIsConditionSet = (condition: Condition): boolean => {
 .if-else-node {
   min-width: 240px;
   background-color: white;
-  border: 2px solid #e5e7eb;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: all 0.2s ease-in-out;
@@ -206,5 +222,13 @@ const checkIsConditionSet = (condition: Condition): boolean => {
   color: #3b82f6;
   background-color: white;
   padding: 0 2px;
+}
+
+.node-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid #f3f4f6;
 }
 </style>

@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
+import './main.css'
 import { createI18n } from 'vue-i18n'
 const app = createApp(App)
 const pinia = createPinia()

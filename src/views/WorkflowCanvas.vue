@@ -79,7 +79,9 @@ import {
 import { useKeyboard } from '@/composables/useKeyboard'
 
 const handleConnect = (params: Connection) => {
+  debugger
   const sourceNode = nodes.value.find(n => n.id === params.source)
+  const targetNode = nodes.value.find(n => n.id === params.target)
 
   // ✅ 特殊处理 If-Else 节点的多分支
   if (sourceNode?.data.type === BlockEnum.IfElse) {
@@ -89,7 +91,7 @@ const handleConnect = (params: Connection) => {
     const branch = sourceNode.data._targetBranches?.find(
       b => b.id === sourceHandle
     )
-
+    console.log(params,'params----');
     const newEdge = {
       id: `e${params.source}-${params.target}`,
       source: params.source,
@@ -103,6 +105,22 @@ const handleConnect = (params: Connection) => {
       },
     }
 
+    // 更新目标节点的 _connectedTargetHandleIds
+    if (targetNode) {
+      if (!targetNode.data._connectedTargetHandleIds) {
+        targetNode.data._connectedTargetHandleIds = []
+      }
+      targetNode.data._connectedTargetHandleIds.push(params.targetHandle)
+    }
+
+    // 更新源节点的 _connectedSourceHandleIds
+    if (sourceNode) {
+      if (!sourceNode.data._connectedSourceHandleIds) {
+        sourceNode.data._connectedSourceHandleIds = []
+      }
+      sourceNode.data._connectedSourceHandleIds.push(params.sourceHandle)
+    }
+
     addEdges([newEdge])
     console.log('✅ If-Else 分支连接:', newEdge)
   } else {
@@ -113,6 +131,22 @@ const handleConnect = (params: Connection) => {
       target: params.target,
       sourceHandle: params.sourceHandle,
       targetHandle: params.targetHandle,
+    }
+
+    // 更新目标节点的 _connectedTargetHandleIds
+    if (targetNode) {
+      if (!targetNode.data._connectedTargetHandleIds) {
+        targetNode.data._connectedTargetHandleIds = []
+      }
+      targetNode.data._connectedTargetHandleIds.push(params.targetHandle)
+    }
+
+    // 更新源节点的 _connectedSourceHandleIds
+    if (sourceNode) {
+      if (!sourceNode.data._connectedSourceHandleIds) {
+        sourceNode.data._connectedSourceHandleIds = []
+      }
+      sourceNode.data._connectedSourceHandleIds.push(params.sourceHandle)
     }
 
     addEdges([newEdge])

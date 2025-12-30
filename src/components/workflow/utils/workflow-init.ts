@@ -1,6 +1,6 @@
 import {
   getConnectedEdges,
-} from 'reactflow'
+} from '@vue-flow/core'
 import {
   cloneDeep,
 } from 'lodash-es'
@@ -20,7 +20,7 @@ import {
   LOOP_CHILDREN_Z_INDEX,
   NODE_WIDTH_X_OFFSET,
   START_INITIAL_POSITION,
-} from '../constants'
+} from '@/constants'
 import { CUSTOM_ITERATION_START_NODE } from '../nodes/iteration-start/constants'
 import { CUSTOM_LOOP_START_NODE } from '../nodes/loop-start/constants'
 import type { QuestionClassifierNodeType } from '../nodes/question-classifier/types'
@@ -32,7 +32,7 @@ import type { ToolNodeType } from '../nodes/tool/types'
 import {
   getIterationStartNode,
   getLoopStartNode,
-} from '.'
+} from '@/components/workflow/utils'
 import { correctModelProvider } from '@/utils'
 
 const WHITE = 'WHITE'

@@ -207,3 +207,5 @@ export const CUSTOM_EDGE = 'custom'
 export const DSL_EXPORT_CHECK = 'DSL_EXPORT_CHECK'
 export const DEFAULT_RETRY_MAX = 3
 export const DEFAULT_RETRY_INTERVAL = 100
+export const CUSTOM_ITERATION_START_NODE = 'custom-iteration-start'
+export const CUSTOM_LOOP_START_NODE = 'custom-loop-start'

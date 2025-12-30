@@ -3,11 +3,9 @@ import type {
   ToolWithProvider,
 } from '../types'
 import type { ToolNodeType } from '../nodes/tool/types'
-import { CollectionType } from '@/app/components/tools/types'
-import { toolParametersToFormSchemas } from '@/app/components/tools/utils/to-form-schema'
+import { CollectionType } from '@/components/tools/types'
+import { toolParametersToFormSchemas } from '@/components/tools/utils/to-form-schema'
 import { canFindTool } from '@/utils'
-import type { StructuredOutput } from '@/app/components/workflow/nodes/llm/types'
-import { Type } from '@/app/components/workflow/nodes/llm/types'
 
 export const getToolCheckParams = (
   toolData: ToolNodeType,
@@ -49,8 +47,19 @@ export const CHUNK_TYPE_MAP = {
   parent_child_chunks: 'ParentChildStructureChunk',
   qa_chunks: 'QAStructureChunk',
 }
-
-export const wrapStructuredVarItem = (outputItem: any, matchedSchemaType: string): StructuredOutput => {
+enum Type {
+  string = 'string',
+  number = 'number',
+  boolean = 'boolean',
+  object = 'object',
+  array = 'array',
+  arrayString = 'array[string]',
+  arrayNumber = 'array[number]',
+  arrayObject = 'array[object]',
+  file = 'file',
+  enumType = 'enum',
+}
+export const wrapStructuredVarItem = (outputItem: any, matchedSchemaType: string): any => {
   const dataType = Type.object
   return {
     schema: {

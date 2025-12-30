@@ -119,13 +119,17 @@ const _targetRunningStatus = computed(() => props.data?._targetRunningStatus)
  * 只有这样，当 sourceX/Y 或 targetX/Y 变化时，edgePath 才会重新计算
  */
 const pathData = computed(() => {
+  // 调试信息
+  console.log('Source X:', props.sourceX, 'Target X:', props.targetX)
+  console.log('Source Y:', props.sourceY, 'Target Y:', props.targetY)
+
   return getBezierPath({
-    sourceX: props.sourceX - 8,
+    sourceX: props.sourceX,
     sourceY: props.sourceY,
-    sourcePosition: props.sourcePosition,
-    targetX: props.targetX + 8,
+    sourcePosition: Position.Right,
+    targetX: props.targetX,
     targetY: props.targetY,
-    targetPosition: props.targetPosition,
+    targetPosition: Position.Left,
     curvature: 0.16,
   })
 })

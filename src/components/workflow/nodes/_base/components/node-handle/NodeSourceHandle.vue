@@ -3,88 +3,124 @@
     :id="handleId"
     type="source"
     :position="Position.Right"
-    :class="handleClasses"
+    :class="[
+      'group/handle z-[1] !h-4 !w-4 !rounded-none !border-none !bg-transparent !outline-none',
+      'after:absolute after:right-1.5 after:top-1 after:h-2 after:w-0.5 after:bg-workflow-link-line-handle',
+      'transition-all hover:scale-125',
+      data._runningStatus === NodeRunningStatus.Succeeded && 'after:bg-workflow-link-line-success-handle',
+      data._runningStatus === NodeRunningStatus.Failed && 'after:bg-workflow-link-line-error-handle',
+      showExceptionStatus && data._runningStatus === NodeRunningStatus.Exception && 'after:bg-workflow-link-line-failure-handle',
+      !connected && 'after:opacity-0',
+      handleClassName,
+    ]"
     :is-connectable="isConnectable"
     @click="handleHandleClick"
   >
-    <!-- 悬停提示 -->
-    <div class="absolute -top-1 left-1/2 hidden -translate-x-1/2 -translate-y-full rounded-lg border-[0.5px] border-gray-200 bg-white p-1.5 shadow-lg group-hover/handle:block">
-      <div class="text-xs text-gray-600">
+    <!-- 提示框 -->
+    <div class="absolute -top-1 left-1/2 hidden -translate-x-1/2 -translate-y-full rounded-lg border-[0.5px] border-components-panel-border bg-components-tooltip-bg p-1.5 shadow-lg group-hover/handle:block">
+      <div class="system-xs-regular text-text-tertiary">
         <div class="whitespace-nowrap">
-          <span class="font-medium text-gray-900">点击</span> 添加节点
+          <span class="system-xs-medium text-text-secondary">点击</span>
+          添加下一个节点
         </div>
         <div>
-          <span class="font-medium text-gray-900">拖拽</span> 添加并行分支
+          <span class="system-xs-medium text-text-secondary">拖拽</span>
+          连接到现有节点
         </div>
       </div>
     </div>
+
+    <BlockSelector
+      v-if="isConnectable && !getNodesReadOnly()"
+      :open="open"
+      :as-child="true"
+      :trigger-class-name="(isOpen: boolean) => `
+        hidden absolute -top-0.5 -left-1 pointer-events-none
+        ${nodeSelectorClassName}
+        group-hover:!flex
+        ${data.selected && '!flex'}
+        ${isOpen && '!flex'}
+      `"
+      :available-blocks-types="availableNextBlocks"
+      @open-change="handleOpenChange"
+      @select="handleSelect"
+      :is-parent-hovered="isParentHovered"
+      :is-selected="props.isSelected"
+    />
   </Handle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { Handle, Position } from '@vue-flow/core'
-import { NodeRunningStatus } from '@/components/workflow/types'
-import type { Node } from '@vue-flow/core'
+import {
+  BlockEnum,
+  NodeRunningStatus,
+} from '../../../../types'
+import type { Node } from '../../../../types'
+import BlockSelector from '@/components/workflow/block-selector/BlockSelector.vue'
+import {
+  useAvailableBlocks,
+  useIsChatMode,
+  useNodesInteractions,
+  useNodesReadOnly,
+} from '@/composables'
+import { useWorkflowStore } from '@/stores/workflow'
 
 interface Props {
-  id: string
-  data: any
+  id: Node['id']
+  data: Node['data']
   handleId: string
   handleClassName?: string
   nodeSelectorClassName?: string
   showExceptionStatus?: boolean
+  isParentHovered?: boolean
+  isSelected?: boolean
 }
 
-const props = defineProps<Props>()
-
-// 简化：始终可连接
-const isConnectable = computed(() => true)
-
-// 简化：检查是否已连接
-const connected = computed(() => {
-  return props.data._connectedSourceHandleIds?.includes(props.handleId) || false
+const props = withDefaults(defineProps<Props>(), {
+  showExceptionStatus: false,
 })
 
-// Handle 样式类
-const handleClasses = computed(() => {
-  const classes = [
-    'group/handle z-[1] !h-4 !w-4 !rounded-none !border-none !bg-transparent !outline-none',
-    'after:absolute after:right-1.5 after:top-1 after:h-2 after:w-0.5 after:bg-blue-500',
-    'transition-all hover:scale-125',
-  ]
+const workflowStore = useWorkflowStore()
+const open = ref(true)
+const { handleNodeAdd } = useNodesInteractions()
+const { getNodesReadOnly } = useNodesReadOnly()
+const { availableNextBlocks } = useAvailableBlocks(props.data.type, props.data.isInIteration || props.data.isInLoop)
+const isConnectable = ref(true)
+const isChatMode = useIsChatMode()
 
-  // 运行状态样式
-  if (props.data._runningStatus === NodeRunningStatus.Succeeded) {
-    classes.push('after:bg-green-500')
-  } else if (props.data._runningStatus === NodeRunningStatus.Failed) {
-    classes.push('after:bg-red-500')
-  } else if (props.showExceptionStatus && props.data._runningStatus === NodeRunningStatus.Exception) {
-    classes.push('after:bg-orange-500')
-  }
+const connected = computed(() => props.data._connectedSourceHandleIds?.includes(props.handleId))
 
-  // 未连接时隐藏
-  if (!connected.value) {
-    classes.push('after:opacity-0')
-  }
+const handleOpenChange = (v: boolean) => {
+  open.value = v
+}
 
-  // 自定义类名
-  if (props.handleClassName) {
-    classes.push(props.handleClassName)
-  }
-
-  return classes
-})
-
-// 点击处理
 const handleHandleClick = (e: MouseEvent) => {
   e.stopPropagation()
-  // 这里可以触发添加节点的逻辑
-  // 由于删除了 BlockSelector，可以通过事件向父组件传递
-  console.log('Handle clicked:', props.handleId)
+  open.value = !open.value
 }
-</script>
 
-<style scoped>
-/* 如果需要额外的样式可以在这里添加 */
-</style>
+const handleSelect = (type: BlockEnum, toolDefaultValue?: any) => {
+  handleNodeAdd(
+    {
+      nodeType: type,
+      toolDefaultValue,
+    },
+    {
+      prevNodeId: props.id,
+      prevNodeSourceHandle: props.handleId,
+    },
+  )
+}
+
+// 自动打开 Start 节点的选择器
+watch(
+  () => [workflowStore.notInitialWorkflow, props.data.type, isChatMode.value],
+  () => {
+    if (workflowStore.notInitialWorkflow && props.data.type === BlockEnum.Start && !isChatMode.value)
+      open.value = true
+  },
+  { immediate: true }
+)
+</script>

@@ -1,6 +1,4 @@
-import {
-  Position,
-} from 'reactflow'
+import { Position } from '@vue-flow/core'
 import type {
   Node,
 } from '../types'
@@ -13,12 +11,11 @@ import {
   ITERATION_NODE_Z_INDEX,
   LOOP_CHILDREN_Z_INDEX,
   LOOP_NODE_Z_INDEX,
-} from '../constants'
-import { CUSTOM_ITERATION_START_NODE } from '../nodes/iteration-start/constants'
+} from '@/constants'
+import {CUSTOM_ITERATION_START_NODE} from '../nodes/iteration-start/constants'
 import { CUSTOM_LOOP_START_NODE } from '../nodes/loop-start/constants'
 import type { IterationNodeType } from '../nodes/iteration/types'
-import type { LoopNodeType } from '../nodes/loop/types'
-import { CUSTOM_SIMPLE_NODE } from '@/app/components/workflow/simple-node/constants'
+
 
 export function generateNewNode({ data, position, id, zIndex, type, ...rest }: Omit<Node, 'id'> & { id?: string }): {
   newNode: Node
@@ -48,8 +45,8 @@ export function generateNewNode({ data, position, id, zIndex, type, ...rest }: O
 
   if (data.type === BlockEnum.Loop) {
     const newLoopStartNode = getLoopStartNode(newNode.id);
-    (newNode.data as LoopNodeType).start_node_id = newLoopStartNode.id;
-    (newNode.data as LoopNodeType)._children = [{ nodeId: newLoopStartNode.id, nodeType: BlockEnum.LoopStart }]
+    (newNode.data).start_node_id = newLoopStartNode.id;
+    (newNode.data)._children = [{ nodeId: newLoopStartNode.id, nodeType: BlockEnum.LoopStart }]
     return {
       newNode,
       newLoopStartNode,
@@ -148,5 +145,5 @@ export const hasRetryNode = (nodeType?: BlockEnum) => {
 
 export const getNodeCustomTypeByNodeDataType = (nodeType: BlockEnum) => {
   if (nodeType === BlockEnum.LoopEnd)
-    return CUSTOM_SIMPLE_NODE
+    return 'custom-simple'
 }
